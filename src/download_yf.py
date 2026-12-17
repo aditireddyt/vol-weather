@@ -1,6 +1,7 @@
 import os
 import pandas as pd
 import yfinance as yf
+import numpy as np
 
 # download prices
 spy_data = yf.download('SPY', period='max', auto_adjust=True, progress=False)
@@ -16,9 +17,12 @@ market_price_data['vixy'] = vixy_data['Close']
 # daily returns and realized vol
 market_returns = market_price_data.pct_change()
 
-real_vol_1d = market_returns.abs() * (252 ** 0.5) * 100
-real_vol_5d = market_returns.rolling(5).std() * (252 ** 0.5) * 100
-real_vol_22d = market_returns.rolling(22).std() * (252 ** 0.5) * 100
+def realized_vol(ret, window):
+    return np.sqrt((ret ** 2).rolling(window).mean() * 252) * 100
+
+real_vol_1d  = realized_vol(market_returns, 1)
+real_vol_5d  = realized_vol(market_returns, 5)
+real_vol_22d = realized_vol(market_returns, 22)
 
 # forecast targets (SPY)
 # next month's realized vol: today's row gets the 22-day vol from 22 days ahead
