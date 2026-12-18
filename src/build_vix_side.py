@@ -59,7 +59,7 @@ def main() -> None:
     daily["f30"] = w * daily["f1"] + (1 - w) * daily["f2"]
 
     # 4. Join with the indexes. Keep only days that have futures prices.
-    out = idx.join(daily, how="inner")
+    out = idx.join(daily, how="left")
     out.index.name = "date"
     out = out[["vix", "vix9d", "vix3m", "vvix", "c1", "f1", "t1", "c2", "f2", "t2", "f30"]]
 
