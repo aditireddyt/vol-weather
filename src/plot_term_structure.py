@@ -44,6 +44,7 @@ EVENTS = [
     ("Volmageddon", "2018-02"),
     ("COVID", "2020-03"),
     ("Yen unwind", "2024-08"),
+    ("Tariff shock", "2025-04"),
     ("Mar 2026", "2026-03"),
 ]
 
@@ -64,7 +65,7 @@ def main() -> None:
     top.plot(m.index, m["vix"], color=VIX_COLOR, lw=1.1, label="VIX (spot fear level)")
     top.plot(m.index, m["f30"], color=F30_COLOR, lw=1.1, label="f30 (one-month VIX future)")
     top.set_ylabel("VIX points")
-    top.set_ylim(0, max(m["vix"].max(), m["f30"].max()) * 1.18)
+    top.set_ylim(0, max(m["vix"].max(), m["f30"].max()) * 1.4)   # headroom for labels
     # Legend sits above the plot, next to the subtitle, so it never covers labels.
     fig.legend(loc="upper right", bbox_to_anchor=(0.98, 0.935), frameon=False, ncol=2)
 
@@ -90,7 +91,7 @@ def main() -> None:
         day = window.idxmax()
         for ax in (top, bottom):
             ax.axvline(day, color="#9c9c9c", lw=0.7, ls=(0, (3, 3)), zorder=0)
-        y = y_top * (0.97 if i % 2 == 0 else 0.89)
+        y = y_top * [0.97, 0.89, 0.81][i % 3]      # three label heights so neighbors don't collide
         # Labels near the right edge go on the left of their line, so they aren't cut off.
         near_end = (m.index.max() - day).days < 365
         text = f"{label} \nVIX {window.max():.0f} " if near_end else f" {label}\n VIX {window.max():.0f}"
@@ -113,7 +114,7 @@ def main() -> None:
     fig.text(0.07, 0.915, f"Daily, {m.index.min():%b %Y} to {m.index.max():%b %Y}. "
              "Source: Cboe (VIX index, VIX futures settlements).",
              fontsize=9, color=TEXT_2)
-    fig.subplots_adjust(left=0.07, right=0.98, top=0.88, bottom=0.07)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.88, bottom=0.07)
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_FILE, dpi=150)
