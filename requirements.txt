@@ -1,0 +1,11 @@
+pandas
+numpy
+requests
+pyarrow
+yfinance
+statsmodels
+scipy
+matplotlib
+arch
+scikit-learn
+streamlit
