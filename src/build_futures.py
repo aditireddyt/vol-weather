@@ -29,6 +29,7 @@ import pandas as pd
 IN_DIR = Path("data/raw/futures")
 OUT_FILE = Path("data/futures_long.parquet")
 NAME_PATTERN = re.compile(r"VX_(\d{4})_(\d{2})\.csv$")
+RESCALE_DATE = pd.Timestamp("2007-03-26")   # VIX futures rescaled from 10 x VIX to 1 x VIX
 
 
 def third_friday(year: int, month: int) -> date:
@@ -84,6 +85,12 @@ def read_one(path: Path) -> pd.DataFrame:
     # Step 2: drop days before the contract really traded (Settle is 0 or blank).
     out = out[out["settle"] > 0].sort_values("date")
 
+    # Step 2b: before 26 March 2007, VIX futures were quoted at 10 x the VIX
+    # (the "VBI" index, $100 multiplier). Cboe then divided prices by 10 and raised
+    # the multiplier to $1,000, so the dollar value did not change. Put the old
+    # prices on today's scale.
+    out.loc[out["date"] < RESCALE_DATE, "settle"] /= 10
+
     # Step 3: the expiry date.
     # For an expired contract, the last row in its file is the final settlement day.
     # For a contract still trading, the last row is just "yesterday", so we use
@@ -131,6 +138,10 @@ def main() -> None:
     for day in ["2018-01-29", "2018-02-05"]:
         print(f"\n  {day}:")
         print(fut[fut["date"] == day].head(3).to_string(index=False))
+
+    print("\nRescale check around 26 Mar 2007 (front contract should NOT jump 10x):")
+    around = fut[(fut["date"] >= "2007-03-21") & (fut["date"] <= "2007-03-28")]
+    print(around.groupby("date").first()[["contract", "settle"]].to_string())
 
     if ODD_LINES:
         print(f"\n{len(ODD_LINES)} lines had extra non-empty values (first 5 shown):")
